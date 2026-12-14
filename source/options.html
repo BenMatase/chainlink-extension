@@ -7,7 +7,7 @@
     <p>You need to configure a Github token for the extension to work. If you want to do this later, you can go to the options page of the extension.</p>
 
     <p>
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/tokens/new?description=Chainlink%20Extension&scopes=repo">Quick link</a>
+		<a target="_blank" rel="noopener noreferrer" id="token-creation-link">Quick link</a>
         for token creation
     </p>
 
@@ -40,6 +40,22 @@
 			</button>
 		</label>
 	</div>
+	<section class="ghe-instances">
+		<h2>GitHub Enterprise instances</h2>
+		<div id="ghe-instance-list"></div>
+		<div class="ghe-instance-form">
+			<label>
+				Base domain
+				<input type="text" id="ghe-domain" placeholder="github.example.com" autocomplete="url">
+			</label>
+			<label>
+				Personal access token
+				<input type="password" id="ghe-token" autocomplete="off">
+			</label>
+			<button type="button" id="add-ghe-instance">Add instance</button>
+		</div>
+		<p id="ghe-status" role="status" aria-live="polite"></p>
+	</section>
 	<div class="bool-inputs">
 		<div class="feature-checkboxes">
 			<h2>Feature Checkboxes</h2>

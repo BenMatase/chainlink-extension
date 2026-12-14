@@ -8,8 +8,13 @@ const maxPerPage = 100;
 
 type OctokitType = InstanceType<typeof Octokit>;
 
-export function getOctokit(authToken: string): OctokitType {
-	return new Octokit({auth: authToken});
+export function getOctokit(
+	authToken: string,
+	hostname = 'github.com',
+): OctokitType {
+	const baseUrl =
+		hostname === 'github.com' ? undefined : `https://${hostname}/api/v3`;
+	return new Octokit({auth: authToken, baseUrl});
 }
 
 type PrResponseData = {
@@ -120,6 +125,7 @@ async function fetchAllPrsForRepoWithBase(
 }
 
 export type PrIdentifier = {
+	hostname: string;
 	owner: string;
 	repo: string;
 	number: number;

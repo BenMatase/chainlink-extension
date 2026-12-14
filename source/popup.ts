@@ -8,11 +8,14 @@ import {
 	type PrInfo,
 	stateOrder,
 } from './api.js';
-import {optionsStorage, type Options} from './options-storage.js';
+import {
+	getGheInstances,
+	optionsStorage,
+	type Options,
+} from './options-storage.js';
 import {load, store} from './storage.js';
 import {getSvgFromPrInfo} from './render.js';
-
-const urlRegexp = /github\.com\/([\w-.]+)\/([\w-.]+)\/pull\/(\d+)/;
+import {getTokenForHost, parsePrPageUrl} from './github-url.js';
 
 function setStatus(text: string) {
 	const s = document.querySelector('#status');
@@ -57,7 +60,7 @@ async function buildDescendantsTree(
 	seen: Set<string>,
 	forceFresh = false,
 ): Promise<TreeNode> {
-	const key = `${prIdentifier.owner}/${prIdentifier.repo}#${prIdentifier.number}`;
+	const key = `${prIdentifier.hostname}/${prIdentifier.owner}/${prIdentifier.repo}#${prIdentifier.number}`;
 	seen.add(key);
 
 	let results: Results | undefined;
@@ -107,9 +110,10 @@ async function buildDescendantsTree(
 
 	const tasks: Array<Promise<TreeNode>> = [];
 	for (const child of children) {
-		const childKey = `${prIdentifier.owner}/${prIdentifier.repo}#${child.number}`;
+		const childKey = `${prIdentifier.hostname}/${prIdentifier.owner}/${prIdentifier.repo}#${child.number}`;
 		if (seen.has(childKey)) continue;
 		const childIdentifier: PrIdentifier = {
+			hostname: prIdentifier.hostname,
 			owner: prIdentifier.owner,
 			repo: prIdentifier.repo,
 			number: child.number,
@@ -231,25 +235,32 @@ async function main() {
 			return;
 		}
 
-		const match = urlRegexp.exec(String(tab.url));
-		if (!match) {
-			setStatus('This popup works on GitHub pull request pages only');
+		const prPage = parsePrPageUrl(tab.url);
+		if (!prPage) {
+			setStatus('This popup works on pull request pages only');
 			return;
 		}
 
-		const owner = match[1];
-		const repo = match[2];
-		const number = Number.parseInt(match[3], 10);
-
 		setStatus('Loading options…');
 		const options = await optionsStorage.getAll();
+		const gheInstances = getGheInstances(options);
+		const token = getTokenForHost(prPage.hostname, options.token, gheInstances);
+		if (!token) {
+			setStatus('Configure this GHE instance in the extension options');
+			return;
+		}
 
-		setStatus('Connecting to GitHub…');
-		const octokit = getOctokit(options.token);
+		setStatus(`Connecting to ${prPage.hostname}…`);
+		const octokit = getOctokit(token, prPage.hostname);
 
 		setStatus('Building descendant tree…');
 
-		const rootIdentifier: PrIdentifier = {owner, repo, number};
+		const rootIdentifier: PrIdentifier = {
+			hostname: prPage.hostname,
+			owner: prPage.owner,
+			repo: prPage.repo,
+			number: prPage.number,
+		};
 		const treeContainer = document.querySelector('#tree');
 		if (!treeContainer) {
 			setStatus('Missing tree container');

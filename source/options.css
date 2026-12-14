@@ -101,3 +101,36 @@ input[type='text'] {
 	height: 24px;
 	fill: #888; /* Soft gray color */
 }
+
+.ghe-instances {
+	margin-top: 1.5rem;
+}
+
+.ghe-instance-form,
+.ghe-instance-row {
+	display: grid;
+	grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr) auto auto;
+	gap: 0.5rem;
+	align-items: end;
+	margin-bottom: 0.75rem;
+}
+
+.ghe-instance-form label {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.ghe-instance-row input {
+	min-width: 0;
+}
+
+#ghe-status {
+	min-height: 1.25rem;
+}
+
+@media (max-width: 650px) {
+	.ghe-instance-form,
+	.ghe-instance-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

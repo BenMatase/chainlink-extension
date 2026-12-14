@@ -20,10 +20,14 @@
 	},
 	"permissions": [
 		"storage",
-		"tabs"
+		"tabs",
+		"scripting"
 	],
 	"host_permissions": [
 		"https://github.com/*/pull/*"
+	],
+	"optional_host_permissions": [
+		"https://*/*"
 	],
 	"content_scripts": [
 		{

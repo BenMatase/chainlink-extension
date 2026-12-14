@@ -1,7 +1,9 @@
 import {type PrIdentifier, type Results} from './api.js';
 
 function getDatabaseKey(prIdentifier: PrIdentifier): string {
-	return `${prIdentifier.owner}/${prIdentifier.repo}/${prIdentifier.number}`;
+	const hostPrefix =
+		prIdentifier.hostname === 'github.com' ? '' : `${prIdentifier.hostname}/`;
+	return `${hostPrefix}${prIdentifier.owner}/${prIdentifier.repo}/${prIdentifier.number}`;
 }
 
 export async function load(
@@ -117,6 +119,7 @@ function migrateIfNecessary(): void {
 			const value = localStorage.getItem(key);
 
 			const prIdentifier = {
+				hostname: 'github.com',
 				owner: match[1],
 				repo: match[2],
 				number: Number.parseInt(match[3], 10),
