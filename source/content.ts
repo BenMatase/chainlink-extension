@@ -1,6 +1,10 @@
 import browser from 'webextension-polyfill';
 import isEqual from 'lodash/isEqual';
-import {optionsStorage, type Options} from './options-storage.js';
+import {
+	getGheInstances,
+	optionsStorage,
+	type Options,
+} from './options-storage.js';
 import {
 	generateResults,
 	getOctokit,
@@ -9,43 +13,41 @@ import {
 } from './api.js';
 import {renderInDiv, showUpdateButton} from './render.js';
 import {load, store} from './storage.js';
+import {getTokenForHost, parsePrPageUrl} from './github-url.js';
 
 console.log('💈 Content script loaded for', browser.runtime.getManifest().name);
 
-const urlRegexp = /github\.com\/([\w-.]+)\/([\w-.]+)\/pull\/(\d+)/;
 const chainlinkAddedId = 'chainlink-added';
 const chainlinkAddedIdSelector = `#${chainlinkAddedId}`;
 
 async function addContent(url: string, parentDiv: HTMLDivElement) {
-	const match = urlRegexp.exec(url);
-
-	if (match === null) {
+	const prPage = parsePrPageUrl(url);
+	if (!prPage) {
 		console.log('chainlink does not care about this page, skipping');
 		return;
 	}
 
-	if (match.length !== 4) {
-		console.error(
-			`got invalid number (${match.length}) of matches: ${match.toString()}`,
-		);
+	const options = await optionsStorage.getAll();
+	const gheInstances = getGheInstances(options);
+	const token = getTokenForHost(prPage.hostname, options.token, gheInstances);
+	if (!token) {
 		return;
 	}
 
-	const options = await optionsStorage.getAll();
-
-	const owner = match[1];
-	const repo = match[2];
-	const pullNumber = Number.parseInt(match[3], 10);
-
 	// TODO: make sure token is populated
-	const octokit = getOctokit(options.token);
+	const octokit = getOctokit(token, prPage.hostname);
 
 	const resultDiv = prepopulateTheResultDiv(parentDiv);
 	if (resultDiv === undefined) {
 		return;
 	}
 
-	const prIdentifier: PrIdentifier = {owner, repo, number: pullNumber};
+	const prIdentifier: PrIdentifier = {
+		hostname: prPage.hostname,
+		owner: prPage.owner,
+		repo: prPage.repo,
+		number: prPage.number,
+	};
 
 	let cachedData: Results | undefined;
 	if (options.enableCache) {
