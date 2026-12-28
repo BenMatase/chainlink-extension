@@ -3,6 +3,25 @@ import {getGheInstances, optionsStorage} from './options-storage.js';
 
 const gheContentScriptId = 'chainlink-ghe-content';
 
+function getRelativeExtensionPath(path: string): string {
+	const extensionRoot = browser.runtime.getURL('/');
+	if (path.startsWith(extensionRoot)) {
+		return path.slice(extensionRoot.length);
+	}
+
+	try {
+		const url = new URL(path);
+		const rootUrl = new URL(extensionRoot);
+		if (url.origin === rootUrl.origin) {
+			return url.pathname.replace(/^\/+/, '');
+		}
+	} catch {
+		return path.replace(/^\/+/, '');
+	}
+
+	throw new Error(`Content script asset is outside the extension: ${path}`);
+}
+
 async function syncGheContentScripts(): Promise<void> {
 	const instances = getGheInstances(await optionsStorage.getAll());
 	const contentScript = browser.runtime.getManifest().content_scripts?.[0];
@@ -30,8 +49,8 @@ async function syncGheContentScripts(): Promise<void> {
 		{
 			id: gheContentScriptId,
 			matches,
-			js: contentScript.js,
-			css: contentScript.css,
+			js: contentScript.js.map((path) => getRelativeExtensionPath(path)),
+			css: contentScript.css?.map((path) => getRelativeExtensionPath(path)),
 			runAt: 'document_end',
 		},
 	]);

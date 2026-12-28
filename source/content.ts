@@ -34,7 +34,6 @@ async function addContent(url: string, parentDiv: HTMLDivElement) {
 		return;
 	}
 
-	// TODO: make sure token is populated
 	const octokit = getOctokit(token, prPage.hostname);
 
 	const resultDiv = prepopulateTheResultDiv(parentDiv);
