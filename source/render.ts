@@ -3,6 +3,7 @@ import {
 	type Options,
 	SubsectionSortingMethod,
 	optionsStorage,
+	optionsStorageReady,
 } from './options-storage.js';
 import {type Results, type PrInfo, State, stateOrder} from './api.js';
 
@@ -13,6 +14,7 @@ export async function showUpdateButton(
 	const updateButton = document.createElement('button');
 	updateButton.textContent = 'Update Chainlink';
 	updateButton.addEventListener('click', async () => {
+		await optionsStorageReady;
 		const options = await optionsStorage.getAll();
 		renderInDiv(options, resultDiv, results);
 	});

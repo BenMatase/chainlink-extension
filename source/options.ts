@@ -5,6 +5,7 @@ import './options.css';
 import {
 	getGheInstances,
 	optionsStorage,
+	optionsStorageReady,
 	type GheInstance,
 } from './options-storage.js';
 
@@ -33,6 +34,7 @@ function normalizeDomain(value: string): string | undefined {
 }
 
 async function saveInstances(instances: GheInstance[]): Promise<void> {
+	await optionsStorageReady;
 	await optionsStorage.set({gheInstances: JSON.stringify(instances)});
 	await browser.runtime.sendMessage({type: 'sync-ghe-content-scripts'});
 }
@@ -117,6 +119,7 @@ function renderInstances(instances: GheInstance[]): void {
 }
 
 async function init(): Promise<void> {
+	await optionsStorageReady;
 	await optionsStorage.syncForm('#options-form');
 	const options = await optionsStorage.getAll();
 	renderInstances(getGheInstances(options));
@@ -155,6 +158,7 @@ document.querySelector('#add-ghe-instance')?.addEventListener('click', () => {
 			return;
 		}
 
+		await optionsStorageReady;
 		const instances = getGheInstances(await optionsStorage.getAll());
 		const updated = [...instances, {domain, token}];
 		await saveInstances(updated);

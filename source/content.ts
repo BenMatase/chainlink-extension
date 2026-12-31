@@ -3,6 +3,7 @@ import isEqual from 'lodash/isEqual';
 import {
 	getGheInstances,
 	optionsStorage,
+	optionsStorageReady,
 	type Options,
 } from './options-storage.js';
 import {
@@ -27,6 +28,7 @@ async function addContent(url: string, parentDiv: HTMLDivElement) {
 		return;
 	}
 
+	await optionsStorageReady;
 	const options = await optionsStorage.getAll();
 	const gheInstances = getGheInstances(options);
 	const token = getTokenForHost(prPage.hostname, options.token, gheInstances);

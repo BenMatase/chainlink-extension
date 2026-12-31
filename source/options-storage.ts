@@ -1,3 +1,4 @@
+import browser from 'webextension-polyfill';
 import OptionsSync from 'webext-options-sync';
 
 export enum SubsectionSortingMethod {
@@ -19,6 +20,18 @@ export type Options = {
 	enableCache: boolean;
 };
 
+async function migrateSyncedOptionsToLocal(): Promise<void> {
+	const {options} = await browser.storage.sync.get('options');
+	if (typeof options !== 'string') {
+		return;
+	}
+
+	await browser.storage.local.set({options});
+	await browser.storage.sync.remove('options');
+}
+
+export const optionsStorageReady = migrateSyncedOptionsToLocal();
+
 export const optionsStorage = new OptionsSync<Options>({
 	defaults: {
 		token: 'Enter your token here',
@@ -29,7 +42,8 @@ export const optionsStorage = new OptionsSync<Options>({
 		enableCache: true,
 	},
 	migrations: [OptionsSync.migrations.removeUnused],
-	logging: true,
+	storageType: 'local',
+	logging: false,
 });
 
 export function getGheInstances(options: Options): GheInstance[] {

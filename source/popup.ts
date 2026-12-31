@@ -11,6 +11,7 @@ import {
 import {
 	getGheInstances,
 	optionsStorage,
+	optionsStorageReady,
 	type Options,
 } from './options-storage.js';
 import {load, store} from './storage.js';
@@ -242,6 +243,7 @@ async function main() {
 		}
 
 		setStatus('Loading options…');
+		await optionsStorageReady;
 		const options = await optionsStorage.getAll();
 		const gheInstances = getGheInstances(options);
 		const token = getTokenForHost(prPage.hostname, options.token, gheInstances);

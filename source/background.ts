@@ -1,5 +1,9 @@
 import browser from 'webextension-polyfill';
-import {getGheInstances, optionsStorage} from './options-storage.js';
+import {
+	getGheInstances,
+	optionsStorage,
+	optionsStorageReady,
+} from './options-storage.js';
 
 const gheContentScriptId = 'chainlink-ghe-content';
 
@@ -23,6 +27,7 @@ function getRelativeExtensionPath(path: string): string {
 }
 
 async function syncGheContentScripts(): Promise<void> {
+	await optionsStorageReady;
 	const instances = getGheInstances(await optionsStorage.getAll());
 	const contentScript = browser.runtime.getManifest().content_scripts?.[0];
 	if (!contentScript?.js?.length) {
