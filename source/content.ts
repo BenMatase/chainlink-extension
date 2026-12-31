@@ -36,7 +36,14 @@ async function addContent(url: string, parentDiv: HTMLDivElement) {
 
 	const octokit = getOctokit(token, prPage.hostname);
 
-	const resultDiv = prepopulateTheResultDiv(parentDiv);
+	const sidebarInsertionPoint = options.showInSidebar
+		? getSidebarInsertionPoint()
+		: undefined;
+	const resultParent = sidebarInsertionPoint?.parentElement ?? parentDiv;
+	const resultDiv = prepopulateTheResultDiv(
+		resultParent,
+		sidebarInsertionPoint,
+	);
 	if (resultDiv === undefined) {
 		return;
 	}
@@ -96,7 +103,8 @@ async function addContent(url: string, parentDiv: HTMLDivElement) {
 }
 
 function prepopulateTheResultDiv(
-	parentDiv: HTMLDivElement,
+	parentDiv: HTMLElement,
+	beforeElement?: HTMLElement,
 ): HTMLDivElement | undefined {
 	const oldResultDiv = document.body.querySelector(chainlinkAddedIdSelector);
 
@@ -111,13 +119,24 @@ function prepopulateTheResultDiv(
 
 	const resultDiv = document.createElement('div');
 	resultDiv.id = chainlinkAddedId;
-	resultDiv.style.height = '110px';
+	resultDiv.classList.toggle('chainlink-sidebar', beforeElement !== undefined);
+	resultDiv.style.height = beforeElement ? 'auto' : '110px';
 	resultDiv.style.width = '100%';
-	resultDiv.style.marginTop = '1rem';
+	resultDiv.style.marginTop = beforeElement ? '0' : '1rem';
 
-	parentDiv.append(resultDiv);
+	parentDiv.insertBefore(resultDiv, beforeElement ?? null);
 
 	return resultDiv;
+}
+
+function getSidebarInsertionPoint(): HTMLElement | undefined {
+	const statusHeading = document.querySelector('#overview-status-and-details');
+	const sidebarRegion = statusHeading?.closest('[role="region"]');
+	return (
+		sidebarRegion?.querySelector<HTMLElement>(
+			'section[aria-label="Activity"]',
+		) ?? undefined
+	);
 }
 
 type ObserverListener<ExpectedElement extends HTMLDivElement> = (

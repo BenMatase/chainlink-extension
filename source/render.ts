@@ -41,14 +41,19 @@ export function renderInDiv(
 			}
 		}
 
+		const isSidebar = resultDiv.classList.contains('chainlink-sidebar');
 		let fullWidthPercentage = 100;
 		if (options.enableCache) {
 			fullWidthPercentage -= 10;
 		}
 
-		const widthPerSection = fullWidthPercentage / numberSections + '%';
+		const widthPerSection = isSidebar
+			? '100%'
+			: fullWidthPercentage / numberSections + '%';
 
 		resultDiv.style.display = 'flex';
+		resultDiv.style.flexDirection = isSidebar ? 'column' : 'row';
+		resultDiv.style.gap = isSidebar ? '0.5rem' : '';
 
 		const ancestorDiv = document.createElement('div');
 		ancestorDiv.style.width = widthPerSection;
@@ -66,7 +71,9 @@ export function renderInDiv(
 			renderList(options, siblingDiv, results.siblingPrs);
 		}
 
-		resultDiv.append(siblingDiv);
+		if (options.showSiblingPrs || !isSidebar) {
+			resultDiv.append(siblingDiv);
+		}
 
 		const descendantDiv = document.createElement('div');
 		descendantDiv.style.width = widthPerSection;

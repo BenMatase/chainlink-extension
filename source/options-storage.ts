@@ -14,6 +14,7 @@ export type Options = {
 	token: string;
 	gheInstances: string;
 	showSiblingPrs: boolean;
+	showInSidebar: boolean;
 	subsectionSortingMethod: SubsectionSortingMethod;
 	enableCache: boolean;
 };
@@ -23,6 +24,7 @@ export const optionsStorage = new OptionsSync<Options>({
 		token: 'Enter your token here',
 		gheInstances: '[]',
 		showSiblingPrs: true,
+		showInSidebar: false,
 		subsectionSortingMethod: SubsectionSortingMethod.Descending,
 		enableCache: true,
 	},
